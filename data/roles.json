@@ -1,0 +1,655 @@
+{
+    "roles": [
+        {
+            "name": "Villager",
+            "displayName": "Dân Làng",
+            "type": "villager",
+            "emoji": "👤",
+            "max": 20
+        },
+        {
+            "name": "Seer",
+            "displayName": "Tiên Tri",
+            "type": "villager",
+            "emoji": "🔮",
+            "max": 1
+        },
+        {
+            "name": "Witch",
+            "displayName": "Phù Thủy",
+            "type": "villager",
+            "emoji": "🧪",
+            "max": 1
+        },
+        {
+            "name": "Bodyguard",
+            "displayName": "Bảo Vệ",
+            "type": "villager",
+            "emoji": "🛡️",
+            "max": 1
+        },
+        {
+            "name": "Hunter",
+            "displayName": "Thợ Săn",
+            "type": "villager",
+            "emoji": "🎯",
+            "max": 1
+        },
+        {
+            "name": "Medium",
+            "displayName": "Cầu Hồn",
+            "type": "villager",
+            "emoji": "👻",
+            "max": 1
+        },
+        {
+            "name": "Lycan",
+            "displayName": "Á Nhân",
+            "type": "villager",
+            "emoji": "🐺",
+            "max": 1
+        },
+        {
+            "name": "Drunk",
+            "displayName": "Kẻ Say",
+            "type": "villager",
+            "emoji": "🍺",
+            "max": 1
+        },
+        {
+            "name": "Cupid",
+            "displayName": "Thần Tình Ái",
+            "type": "villager",
+            "emoji": "💘",
+            "max": 1
+        },
+        {
+            "name": "Help Me",
+            "displayName": "Nạn Nhân",
+            "type": "villager",
+            "emoji": "🆘",
+            "max": 1
+        },
+        {
+            "name": "Innocent",
+            "displayName": "Kẻ Vô Tội",
+            "type": "villager",
+            "emoji": "😇",
+            "max": 1
+        },
+        {
+            "name": "Aura Seer",
+            "displayName": "Tiên Tri Hào Quang",
+            "type": "villager",
+            "emoji": "✨",
+            "max": 1
+        },
+        {
+            "name": "Exorcist",
+            "displayName": "Trừ Tà",
+            "type": "villager",
+            "emoji": "📿",
+            "max": 1
+        },
+        {
+            "name": "Grumpy Grandma",
+            "displayName": "Bà Già Khó Tính",
+            "type": "villager",
+            "emoji": "👵",
+            "max": 1
+        },
+        {
+            "name": "Baker",
+            "displayName": "Thợ Làm Bánh",
+            "type": "villager",
+            "emoji": "🍞",
+            "max": 1
+        },
+        {
+            "name": "Mayor",
+            "displayName": "Thị Trưởng",
+            "type": "villager",
+            "emoji": "🎩",
+            "max": 1
+        },
+        {
+            "name": "Prince",
+            "displayName": "Hoàng Tử",
+            "type": "villager",
+            "emoji": "👑",
+            "max": 1
+        },
+        {
+            "name": "Butler",
+            "displayName": "Quản Gia",
+            "type": "villager",
+            "emoji": "🤵",
+            "max": 1
+        },
+        {
+            "name": "Pacifist",
+            "displayName": "Người Ôn Hòa",
+            "type": "villager",
+            "emoji": "✌️",
+            "max": 1
+        },
+        {
+            "name": "Monk",
+            "displayName": "Nhà Sư",
+            "type": "villager",
+            "emoji": "🧘",
+            "max": 1
+        },
+        {
+            "name": "Judge",
+            "displayName": "Thẩm Phán",
+            "type": "villager",
+            "emoji": "⚖️",
+            "max": 1
+        },
+        {
+            "name": "Apprentice Seer",
+            "displayName": "Tiên Tri Tập Sự",
+            "type": "villager",
+            "emoji": "🔮🧒",
+            "max": 1
+        },
+        {
+            "name": "Diseased",
+            "displayName": "Kẻ Bệnh Dịch",
+            "type": "villager",
+            "emoji": "🤢",
+            "max": 1
+        },
+        {
+            "name": "Old Hag",
+            "displayName": "Bà Lão",
+            "type": "villager",
+            "emoji": "🧙‍♀️",
+            "max": 1
+        },
+        {
+            "name": "Bookkeeper",
+            "displayName": "Thủ Thư",
+            "type": "villager",
+            "emoji": "📚",
+            "max": 1
+        },
+        {
+            "name": "Peeping Tom",
+            "displayName": "Kẻ Nhòm Ngó",
+            "type": "villager",
+            "emoji": "👀",
+            "max": 1
+        },
+        {
+            "name": "Huntsman",
+            "displayName": "Thợ Săn Kỳ Cựu",
+            "type": "villager",
+            "emoji": "🏹",
+            "max": 1
+        },
+        {
+            "name": "Squire",
+            "displayName": "Cận Vệ",
+            "type": "villager",
+            "emoji": "🛡️",
+            "max": 1
+        },
+        {
+            "name": "Priest",
+            "displayName": "Linh Mục",
+            "type": "villager",
+            "emoji": "✝️",
+            "max": 1
+        },
+        {
+            "name": "Druid",
+            "displayName": "Druid",
+            "type": "villager",
+            "emoji": "🌿",
+            "max": 1
+        },
+        {
+            "name": "Shepherd",
+            "displayName": "Người Chăn Cừu",
+            "type": "villager",
+            "emoji": "🐑",
+            "max": 1
+        },
+        {
+            "name": "Artist",
+            "displayName": "Họa Sĩ",
+            "type": "villager",
+            "emoji": "🎨",
+            "max": 1
+        },
+        {
+            "name": "Detective",
+            "displayName": "Thám Tử",
+            "type": "villager",
+            "emoji": "🕵️",
+            "max": 1
+        },
+        {
+            "name": "Nurse",
+            "displayName": "Y Tá",
+            "type": "villager",
+            "emoji": "💉",
+            "max": 1
+        },
+        {
+            "name": "Werewolf",
+            "displayName": "Ma Sói",
+            "type": "werewolf",
+            "emoji": "🐺",
+            "max": 10
+        },
+        {
+            "name": "Alpha Wolf",
+            "displayName": "Sói Đầu Đàn",
+            "type": "werewolf",
+            "emoji": "🐺👑",
+            "max": 1
+        },
+        {
+            "name": "Wolf Seer",
+            "displayName": "Sói Tiên Tri",
+            "type": "werewolf",
+            "emoji": "🐺🔮",
+            "max": 1
+        },
+        {
+            "name": "Cursed Wolf",
+            "displayName": "Sói Nguyền Rủa",
+            "type": "werewolf",
+            "emoji": "🐺🕸️",
+            "max": 1
+        },
+        {
+            "name": "Wolf Hunter",
+            "displayName": "Sói Thợ Săn",
+            "type": "werewolf",
+            "emoji": "🐺🏹",
+            "max": 1
+        },
+        {
+            "name": "White Wolf",
+            "displayName": "Sói Trắng",
+            "type": "werewolf",
+            "emoji": "🐺⚪",
+            "max": 1
+        },
+        {
+            "name": "Dire Wolf",
+            "displayName": "Sói Khổng Lồ",
+            "type": "werewolf",
+            "emoji": "🐺💢",
+            "max": 1
+        },
+        {
+            "name": "Witch Wolf",
+            "displayName": "Sói Phù Thủy",
+            "type": "werewolf",
+            "emoji": "🐺🧙‍♂️",
+            "max": 1
+        },
+        {
+            "name": "Lycanthrope",
+            "displayName": "Kẻ Hóa Sói",
+            "type": "werewolf",
+            "emoji": "🌕🐺",
+            "max": 1
+        },
+        {
+            "name": "Dream Wolf",
+            "displayName": "Sói Ngủ Mê",
+            "type": "werewolf",
+            "emoji": "💤🐺",
+            "max": 1
+        },
+        {
+            "name": "Wolf Cub",
+            "displayName": "Sói Con",
+            "type": "werewolf",
+            "emoji": "🐺🐾",
+            "max": 1
+        },
+        {
+            "name": "Shadow Wolf",
+            "displayName": "Sói Bóng Đêm",
+            "type": "werewolf",
+            "emoji": "🌑🐺",
+            "max": 1
+        },
+        {
+            "name": "Rabid Wolf",
+            "displayName": "Sói Điên",
+            "type": "werewolf",
+            "emoji": "🤪🐺",
+            "max": 1
+        },
+        {
+            "name": "Silent Wolf",
+            "displayName": "Sói Câm",
+            "type": "werewolf",
+            "emoji": "🤫🐺",
+            "max": 1
+        },
+        {
+            "name": "Nightmare Wolf",
+            "displayName": "Sói Ác Mộng",
+            "type": "werewolf",
+            "emoji": "😈🐺",
+            "max": 1
+        },
+        {
+            "name": "Doppelgänger",
+            "displayName": "Kẻ Thế Thân",
+            "type": "third_party",
+            "emoji": "🪞",
+            "max": 1
+        },
+        {
+            "name": "Serial Killer",
+            "displayName": "Kẻ Sát Nhân",
+            "type": "third_party",
+            "emoji": "🔪",
+            "max": 1
+        },
+        {
+            "name": "Arsonist",
+            "displayName": "Kẻ Phóng Hỏa",
+            "type": "third_party",
+            "emoji": "🔥",
+            "max": 1
+        },
+        {
+            "name": "Cult Leader",
+            "displayName": "Giáo Chủ",
+            "type": "third_party",
+            "emoji": "🛐",
+            "max": 1
+        },
+        {
+            "name": "Tanner",
+            "displayName": "Kẻ Chán Đời",
+            "type": "third_party",
+            "emoji": "😵",
+            "max": 1
+        },
+        {
+            "name": "Sandman",
+            "displayName": "Người Ngủ Mê",
+            "type": "third_party",
+            "emoji": "🌙",
+            "max": 1
+        },
+        {
+            "name": "Lone Wolf",
+            "displayName": "Sói Đơn Độc",
+            "type": "third_party",
+            "emoji": "🐺🧍",
+            "max": 1
+        },
+        {
+            "name": "Vampire",
+            "displayName": "Ma Cà Rồng",
+            "type": "third_party",
+            "emoji": "🧛",
+            "max": 1
+        },
+        {
+            "name": "Vampire Hunter",
+            "displayName": "Thợ Săn Ma Cà Rồng",
+            "type": "third_party",
+            "emoji": "🧛‍♂️🏹",
+            "max": 1
+        },
+        {
+            "name": "Banshee",
+            "displayName": "Hồn Nữ Gào Thét",
+            "type": "third_party",
+            "emoji": "🧟‍♀️",
+            "max": 1
+        },
+        {
+            "name": "Graverobber",
+            "displayName": "Kẻ Đào Mộ",
+            "type": "third_party",
+            "emoji": "⚰️",
+            "max": 1
+        },
+        {
+            "name": "Sorcerer",
+            "displayName": "Pháp Sư",
+            "type": "third_party",
+            "emoji": "🪄",
+            "max": 1
+        },
+        {
+            "name": "Thief",
+            "displayName": "Kẻ Trộm",
+            "type": "third_party",
+            "emoji": "👜",
+            "max": 1
+        },
+        {
+            "name": "Robber",
+            "displayName": "Kẻ Cướp",
+            "type": "one_night",
+            "emoji": "💰",
+            "max": 1
+        },
+        {
+            "name": "Troublemaker",
+            "displayName": "Kẻ Gây Rối",
+            "type": "one_night",
+            "emoji": "🤹",
+            "max": 1
+        },
+        {
+            "name": "Mason",
+            "displayName": "Thợ Xây",
+            "type": "one_night",
+            "emoji": "🧱",
+            "max": 2
+        },
+        {
+            "name": "Insomniac",
+            "displayName": "Mất Ngủ",
+            "type": "one_night",
+            "emoji": "😴❌",
+            "max": 1
+        },
+        {
+            "name": "Minion",
+            "displayName": "Tay Sai Sói",
+            "type": "one_night",
+            "emoji": "😈",
+            "max": 1
+        },
+        {
+            "name": "Dreamer",
+            "displayName": "Kẻ Mộng Du",
+            "type": "one_night",
+            "emoji": "💭",
+            "max": 1
+        },
+        {
+            "name": "Revealer",
+            "displayName": "Người Hé Lộ",
+            "type": "one_night",
+            "emoji": "🔍",
+            "max": 1
+        },
+        {
+            "name": "Curator",
+            "displayName": "Người Trông Kho",
+            "type": "one_night",
+            "emoji": "🏺",
+            "max": 1
+        },
+        {
+            "name": "Sentinel",
+            "displayName": "Hộ Vệ",
+            "type": "one_night",
+            "emoji": "🛡️",
+            "max": 1
+        },
+        {
+            "name": "Prince (ONW)",
+            "displayName": "Hoàng Tử (ONW)",
+            "type": "one_night",
+            "emoji": "👑",
+            "max": 1
+        },
+        {
+            "name": "Wolverine",
+            "displayName": "Người Sói Wolverine",
+            "type": "one_night",
+            "emoji": "🦾🐺",
+            "max": 1
+        },
+        {
+            "name": "Body Snatcher",
+            "displayName": "Đổi Thân Xác",
+            "type": "one_night",
+            "emoji": "💀🔄",
+            "max": 1
+        },
+        {
+            "name": "Squire (ONW)",
+            "displayName": "Cận Vệ (ONW)",
+            "type": "one_night",
+            "emoji": "🛡️",
+            "max": 1
+        },
+        {
+            "name": "Marksman",
+            "displayName": "Xạ Thủ",
+            "type": "one_night",
+            "emoji": "🔫",
+            "max": 1
+        },
+        {
+            "name": "Apprentice",
+            "displayName": "Học Việc",
+            "type": "legacy",
+            "emoji": "📘",
+            "max": 1
+        },
+        {
+            "name": "Witch Hunter",
+            "displayName": "Thợ Săn Phù Thủy",
+            "type": "legacy",
+            "emoji": "🧙‍♂️🏹",
+            "max": 1
+        },
+        {
+            "name": "Reaper",
+            "displayName": "Thần Gặt",
+            "type": "legacy",
+            "emoji": "💀🪓",
+            "max": 1
+        },
+        {
+            "name": "Elder",
+            "displayName": "Bô Lão",
+            "type": "legacy",
+            "emoji": "👴",
+            "max": 1
+        },
+        {
+            "name": "Guardian Angel",
+            "displayName": "Thiên Thần Hộ Mệnh",
+            "type": "legacy",
+            "emoji": "👼",
+            "max": 1
+        },
+        {
+            "name": "Herbalist",
+            "displayName": "Thảo Dược Sư",
+            "type": "legacy",
+            "emoji": "🌱",
+            "max": 1
+        },
+        {
+            "name": "Shaman",
+            "displayName": "Pháp Sư Thần Linh",
+            "type": "legacy",
+            "emoji": "🪬",
+            "max": 1
+        },
+        {
+            "name": "Soul Collector",
+            "displayName": "Kẻ Thu Hồn",
+            "type": "legacy",
+            "emoji": "🕯️",
+            "max": 1
+        },
+        {
+            "name": "Dark Priest",
+            "displayName": "Hắc Tư Tế",
+            "type": "legacy",
+            "emoji": "🖤✝️",
+            "max": 1
+        },
+        {
+            "name": "Night Watch",
+            "displayName": "Tuần Tra Đêm",
+            "type": "legacy",
+            "emoji": "🌃",
+            "max": 1
+        },
+        {
+            "name": "Minh Quân",
+            "displayName": "Minh Quân",
+            "type": "fanmade",
+            "emoji": "👑✨",
+            "max": 1
+        },
+        {
+            "name": "Phán Quan",
+            "displayName": "Phán Quan",
+            "type": "fanmade",
+            "emoji": "📜⚖️",
+            "max": 1
+        },
+        {
+            "name": "Bán Sói",
+            "displayName": "Bán Sói",
+            "type": "fanmade",
+            "emoji": "🌓🐺",
+            "max": 1
+        },
+        {
+            "name": "Độc Nhãn Long",
+            "displayName": "Độc Nhãn Long",
+            "type": "fanmade",
+            "emoji": "🐉👁️",
+            "max": 1
+        },
+        {
+            "name": "Tiên Tri Bán Tín",
+            "displayName": "Tiên Tri Bán Tín",
+            "type": "fanmade",
+            "emoji": "🔮❓",
+            "max": 1
+        },
+        {
+            "name": "Thần Chết",
+            "displayName": "Thần Chết",
+            "type": "fanmade",
+            "emoji": "☠️",
+            "max": 1
+        },
+        {
+            "name": "Observer",
+            "displayName": "Quan Sát Viên",
+            "type": "observer",
+            "emoji": "👁️",
+            "max": 1
+        }
+    ]
+}

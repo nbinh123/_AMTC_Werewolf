@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ma Sói - Quản Trò</title>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 min-h-screen text-white">
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-6xl mx-auto">
+            <div class="bg-gray-800 rounded-lg shadow-2xl p-8 mb-6">
+                <h1 class="text-4xl font-bold text-center mb-2 text-yellow-400">👑 Bảng Quản Trò</h1>
+                <p class="text-center text-gray-400 mb-6">Administrator Panel</p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Danh sách người chơi -->
+                    <div>
+                        <h2 class="text-2xl font-bold mb-4 text-yellow-400">👥 Danh Sách Người Chơi</h2>
+                        <div id="admin-player-list" class="space-y-2 max-h-96 overflow-y-auto"></div>
+                    </div>
+
+                    <!-- Trạng thái game -->
+                    <div>
+                        <h2 class="text-2xl font-bold mb-4 text-yellow-400">⏰ Trạng Thái Game</h2>
+                        <div id="game-status" class="bg-gray-700 rounded-lg p-6 text-center mb-6">
+                            <div class="text-3xl mb-2">⏳</div>
+                            <div id="phase-text" class="text-xl font-semibold">Đang chờ...</div>
+                            <div id="day-count" class="text-gray-400 mt-2"></div>
+                        </div>
+
+                        <h2 class="text-2xl font-bold mb-4 text-yellow-400">📜 Nhật Ký Đêm</h2>
+                        <div id="night-log"
+                            class="bg-gray-700 rounded-lg p-4 space-y-2 max-h-64 overflow-y-auto text-sm">
+                        </div>
+                        <!-- Nút kết thúc game -->
+                        <div class="mt-6">
+                            <button onclick="endGame()"
+                                class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-lg transition duration-200">
+                                🛑 Kết Thúc Trò Chơi
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const socket = io(window.location.hostname + ":3000");
+
+        socket.emit('join-admin');
+        // Nhận cập nhật lobby
+        socket.on('admin-lobby-update', (players) => {
+            // Nếu game chưa bắt đầu, hiển thị danh sách lobby
+            if (players.length > 0 && !players[0].role) {
+                const playerList = document.getElementById('admin-player-list');
+                if (!playerList) return;
+
+                playerList.innerHTML = players.map(p => `
+    <div class="p-3 bg-gray-700 rounded-lg">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                ${p.isHost ? '👑' : ''}
+                <span class="font-semibold">${p.name}</span>
+            </div>
+            <span class="${p.ready ? 'text-green-400' : 'text-gray-400'}">
+                ${p.ready ? '✓ Sẵn sàng' : '○ Chưa sẵn sàng'}
+            </span>
+        </div>
+    </div>
+    `).join('');
+            }
+        });
+
+        const ROLES_DATA = [
+            { name: "Observer", displayName: "Quan Sát Viên", type: "observer", emoji: "👁️", max: 1 },
+            { name: "Villager", displayName: "Dân Làng", type: "villager", emoji: "👨‍🌾", max: 20 },
+            { name: "Seer", displayName: "Tiên Tri", type: "villager", emoji: "🔮", max: 1 },
+            { name: "Witch", displayName: "Phù Thủy", type: "villager", emoji: "🧙‍♀️", max: 1 },
+            { name: "Bodyguard", displayName: "Bảo Vệ", type: "villager", emoji: "🛡️", max: 1 },
+            { name: "Hunter", displayName: "Thợ Săn", type: "villager", emoji: "🏹", max: 1 },
+            { name: "Werewolf", displayName: "Ma Sói", type: "werewolf", emoji: "🐺", max: 10 }
+        ];
+
+        // Nhận thông tin người chơi
+        // Nhận thông tin người chơi
+        // Nhận thông tin người chơi
+        socket.on('admin-info', (data) => {
+            const playerList = document.getElementById('admin-player-list');
+            if (!playerList) return;
+
+            playerList.innerHTML = data.players.map(p => {
+                const roleData = ROLES_DATA.find(r => r.name === p.role);
+                const roleDisplay = roleData ? `${roleData.emoji} ${roleData.displayName}` : (p.role || 'Chưa phân vai');
+
+                return `
+          <div class="p-3 bg-gray-700 rounded-lg ${!p.alive ? 'opacity-50' : ''}">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold">${p.name}</span>
+              <span class="${p.alive ? 'text-green-400' : 'text-red-400'}">
+                ${p.alive ? '✓ Sống' : '✗ Chết'}
+              </span>
+            </div>
+            <div class="text-sm text-gray-400 mt-1">
+              ${roleDisplay}
+            </div>
+          </div>
+        `;
+            }).join('');
+        });
+
+        // Nhận nhật ký đêm
+        // Nhận nhật ký đêm
+        socket.on('night-actions', (actions) => {
+            const nightLog = document.getElementById('night-log');
+            if (!nightLog) return;
+
+            nightLog.innerHTML = actions.map(action => `
+        <div class="p-2 bg-gray-600 rounded">
+          <span class="text-gray-300 text-xs">[${action.time}]</span>
+          <span class="ml-2">${action.message}</span>
+        </div>
+      `).join('');
+
+            // Auto scroll xuống cuối
+            nightLog.scrollTop = nightLog.scrollHeight;
+        });
+        // Cập nhật trạng thái game
+        socket.on('phase-change', (data) => {
+            const phaseText = document.getElementById('phase-text');
+            const dayCount = document.getElementById('day-count');
+            const statusIcon = document.querySelector('#game-status .text-3xl');
+
+            if (data.phase === 'night') {
+                statusIcon.textContent = '🌙';
+                phaseText.textContent = 'Ban Đêm';
+                phaseText.className = 'text-xl font-semibold text-blue-400';
+                dayCount.textContent = `Đêm ${data.day}`;
+            } else if (data.phase === 'day') {
+                statusIcon.textContent = '☀️';
+                phaseText.textContent = 'Ban Ngày';
+                phaseText.className = 'text-xl font-semibold text-yellow-400';
+                dayCount.textContent = 'Thời gian thảo luận';
+            } else if (data.phase === 'voting') {
+                statusIcon.textContent = '🗳️';
+                phaseText.textContent = 'Bỏ Phiếu';
+                phaseText.className = 'text-xl font-semibold text-red-400';
+                dayCount.textContent = 'Chọn người để treo cổ';
+            }
+        });
+        // Kết thúc game
+        function endGame() {
+            if (confirm('Bạn có chắc chắn muốn kết thúc trò chơi?')) {
+                socket.emit('admin-end-game');
+            }
+        }
+
+        // Nhận thông báo game đã kết thúc
+        socket.on('game-force-ended', (message) => {
+            alert(message);
+        });
+
+        // Xử lý khi game end
+        socket.on('game-end', (data) => {
+            alert(data.message);
+
+            // Reset hiển thị sau 3 giây
+            setTimeout(() => {
+                const playerList = document.getElementById('admin-player-list');
+                if (playerList) {
+                    playerList.innerHTML = '<p class="text-gray-400 text-center p-4">Chờ game mới...</p>';
+                }
+
+                const nightLog = document.getElementById('night-log');
+                if (nightLog) {
+                    nightLog.innerHTML = '<p class="text-gray-400 text-center p-4">Chưa có nhật ký</p>';
+                }
+
+                const phaseText = document.getElementById('phase-text');
+                const statusIcon = document.querySelector('#game-status .text-3xl');
+                const dayCount = document.getElementById('day-count');
+
+                if (statusIcon) statusIcon.textContent = '⏳';
+                if (phaseText) {
+                    phaseText.textContent = 'Đang chờ...';
+                    phaseText.className = 'text-xl font-semibold';
+                }
+                if (dayCount) dayCount.textContent = '';
+            }, 3000);
+        });
+    </script>
+    </script>
+</body>
+
+</html>
