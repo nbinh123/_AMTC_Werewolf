@@ -36,6 +36,13 @@
             "max": 1
         },
         {
+            "name": "Observer",
+            "displayName": "Quan Sát Viên",
+            "type": "observer",
+            "emoji": "👁️",
+            "max": 1
+        },
+        {
             "name": "Medium",
             "displayName": "Cầu Hồn",
             "type": "villager",

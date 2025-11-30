@@ -6,15 +6,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ma Sói - Werewolf Game</title>
   <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
 <body class="bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 min-h-screen text-white">
-  <div id="app" class="container mx-auto px-4 py-8">
+  <div id="app" class="container mx-auto px-4 sm:px-6 py-4 sm:py-8">
     <!-- Màn hình đăng nhập -->
     <div id="login-screen" class="max-w-md mx-auto">
       <div class="bg-gray-800 rounded-lg shadow-2xl p-8">
-        <h1 class="text-4xl font-bold text-center mb-2 text-purple-400">🐺 Ma Sói</h1>
+        <h1 class="text-3xl sm:text-4xl font-bold text-center mb-2 text-purple-400">🐺 Ma Sói</h1>
         <p class="text-center text-gray-400 mb-6">Werewolf Game</p>
 
         <input type="text" id="player-name" placeholder="Nhập tên của bạn..."
@@ -32,9 +33,10 @@
     <div id="lobby-screen" class="hidden">
       <div class="max-w-6xl mx-auto">
         <div class="bg-gray-800 rounded-lg shadow-2xl p-8 mb-6">
-          <div class="flex justify-between items-center mb-6">
-            <h1 class="text-3xl font-bold text-purple-400">🐺 Sảnh Chờ</h1>
-            <div id="host-badge" class="hidden bg-yellow-600 px-4 py-2 rounded-lg font-semibold">
+          <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-3">
+            <h1 class="text-2xl sm:text-3xl font-bold text-purple-400">🐺 Sảnh Chờ</h1>
+            <div id="host-badge"
+              class="hidden bg-yellow-600 px-3 sm:px-4 py-2 rounded-lg font-semibold text-sm sm:text-base">
               👑 Quản Trò
             </div>
           </div>
@@ -42,7 +44,7 @@
           <!-- Chế độ game -->
           <div class="mb-6 p-4 bg-gray-700 rounded-lg">
             <label class="block text-lg font-semibold mb-3">⚙️ Chế độ game:</label>
-            <div id="game-mode-selector" class="flex gap-4">
+            <div id="game-mode-selector" class="flex flex-col sm:flex-row gap-3 sm:gap-4">
               <label class="flex items-center cursor-pointer">
                 <input type="radio" name="game-mode" value="manual" checked onchange="changeGameMode(this.value)"
                   class="mr-2">
@@ -57,24 +59,46 @@
 
           <!-- Danh sách người chơi -->
           <div class="mb-6">
-            <h2 class="text-2xl font-bold mb-4 text-purple-400">👥 Người Chơi (<span id="player-count">0</span>)</h2>
+            <h2 class="text-xl sm:text-2xl font-bold mb-4 text-purple-400">👥 Người Chơi (<span
+                id="player-count">0</span>)</h2>
             <div id="lobby-player-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           </div>
 
           <!-- Phân vai -->
           <div class="mb-6">
-            <div class="flex justify-between items-center mb-4">
-              <h2 class="text-2xl font-bold text-purple-400">🎭 Phân Vai</h2>
-              <div class="text-lg">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
+              <h2 class="text-xl sm:text-2xl font-bold text-purple-400">🎭 Phân Vai</h2>
+              <div class="text-base sm:text-lg">
                 Tổng vai: <span id="total-roles" class="font-bold text-green-400">0</span> /
                 <span id="max-roles" class="font-bold">0</span>
               </div>
             </div>
-            <div id="role-selector" class="space-y-3"></div>
+
+            <!-- Tìm kiếm vai trò -->
+            <div class="mb-4 relative">
+              <input type="text" id="role-search" placeholder="🔍 Tìm kiếm vai trò..."
+                class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                autocomplete="off" />
+              <div id="search-results"
+                class="hidden absolute z-10 w-full mt-2 bg-gray-700 border border-gray-600 rounded-lg shadow-xl max-h-64 overflow-y-auto">
+              </div>
+            </div>
+
+            <!-- Vai trò chính -->
+            <div class="mb-4">
+              <h3 class="text-base sm:text-lg font-semibold text-gray-400 mb-2">⭐ Vai Trò Chính</h3>
+              <div id="main-roles" class="space-y-2"></div>
+            </div>
+
+            <!-- Vai trò đã chọn -->
+            <div id="selected-roles-section" class="hidden">
+              <h3 class="text-base sm:text-lg font-semibold text-gray-400 mb-2">✅ Vai Trò Đã Chọn</h3>
+              <div id="selected-roles" class="space-y-2"></div>
+            </div>
           </div>
 
           <!-- Nút hành động -->
-          <div id="lobby-actions" class="flex gap-4">
+          <div id="lobby-actions" class="flex flex-col sm:flex-row gap-3 sm:gap-4">
             <button id="ready-btn" onclick="toggleReady()"
               class="hidden flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition duration-200">
               Sẵn Sàng (<span id="ready-count">0</span>/<span id="total-players">0</span>)
@@ -91,11 +115,11 @@
     <!-- Màn hình game chính -->
     <div id="game-screen" class="hidden">
       <div class="max-w-6xl mx-auto">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
           <!-- Cột trái: Vai trò và trạng thái -->
           <div class="lg:col-span-1">
             <div class="bg-gray-800 rounded-lg shadow-xl p-6 mb-6">
-              <h2 class="text-2xl font-bold mb-4 text-purple-400">🎭 Vai Trò</h2>
+              <h2 class="text-xl sm:text-2xl font-bold mb-4 text-purple-400">🎭 Vai Trò</h2>
               <div id="role-info" class="text-center">
                 <p class="text-gray-400">Đang chờ...</p>
               </div>
@@ -147,15 +171,217 @@
     let isHost = false;
     let currentGameMode = 'manual';
     let isReady = false;
+    let pendingHostTransfer = null;
 
-    const ROLES_DATA = [
-      { name: "Villager", displayName: "Dân Làng", type: "villager", emoji: "👨‍🌾", max: 20 },
-      { name: "Seer", displayName: "Tiên Tri", type: "villager", emoji: "🔮", max: 1 },
-      { name: "Witch", displayName: "Phù Thủy", type: "villager", emoji: "🧙‍♀️", max: 1 },
-      { name: "Bodyguard", displayName: "Bảo Vệ", type: "villager", emoji: "🛡️", max: 1 },
-      { name: "Hunter", displayName: "Thợ Săn", type: "villager", emoji: "🏹", max: 1 },
-      { name: "Werewolf", displayName: "Ma Sói", type: "werewolf", emoji: "🐺", max: 10 }
-    ];
+    // Roles data
+    let ALL_ROLES = [];
+    const MAIN_ROLES = ['Villager', 'Seer', 'Hunter', 'Bodyguard', 'Witch', 'Werewolf'];
+
+    // Load roles data
+    function loadRolesData() {
+      const rolesData = {
+        "roles": [
+          { "name": "Villager", "displayName": "Dân Làng", "type": "villager", "emoji": "👤", "max": 20 },
+          { "name": "Seer", "displayName": "Tiên Tri", "type": "villager", "emoji": "🔮", "max": 1 },
+          { "name": "Witch", "displayName": "Phù Thủy", "type": "villager", "emoji": "🧪", "max": 1 },
+          { "name": "Bodyguard", "displayName": "Bảo Vệ", "type": "villager", "emoji": "🛡️", "max": 1 },
+          { "name": "Hunter", "displayName": "Thợ Săn", "type": "villager", "emoji": "🎯", "max": 1 },
+          { "name": "Werewolf", "displayName": "Ma Sói", "type": "werewolf", "emoji": "🐺", "max": 10 },
+          { "name": "Observer", "displayName": "Quan Sát Viên", "type": "observer", "emoji": "👁️", "max": 1 }
+          // Thêm tất cả roles từ JSON vào đây
+        ]
+      };
+      axios.get("http://localhost:5000/roles")
+        .then(response => {
+          ALL_ROLES = response.data
+        })
+        .catch(error => {
+          console.error(error);
+        });
+      ALL_ROLES.push(...rolesData.roles);
+      initializeRoles();
+    }
+
+    // Khởi tạo phần vai trò
+    function initializeRoles() {
+      renderMainRoles();
+      setupRoleSearch();
+    }
+
+    // Render vai trò chính
+    function renderMainRoles() {
+      const mainRolesContainer = document.getElementById('main-roles');
+      if (!mainRolesContainer) return;
+
+      const mainRolesData = ALL_ROLES.filter(role => MAIN_ROLES.includes(role.name));
+      mainRolesContainer.innerHTML = mainRolesData.map(role => createRoleElement(role, 0, true)).join('');
+    }
+
+    // Tạo element cho vai trò
+    function createRoleElement(role, count = 0, isMainRole = false) {
+      return `
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 bg-gray-700 rounded-lg gap-3" data-role="${role.name}">
+      <div class="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+        <span class="text-xl sm:text-2xl">${role.emoji}</span>
+        <div class="flex-1 min-w-0">
+          <span class="font-semibold text-sm sm:text-base">${role.displayName}</span>
+          <span class="text-xs text-gray-400 ml-1 sm:ml-2 hidden sm:inline">${role.name}</span>
+          <div class="text-xs text-gray-400 sm:hidden">${role.name}</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+        <button onclick="changeRoleCount('${role.name}', -1)" 
+          class="bg-red-600 hover:bg-red-700 w-8 h-8 rounded font-bold text-sm sm:text-base">-</button>
+        <div class="flex flex-col items-center min-w-[60px]">
+          <span id="role-${role.name}" class="text-center font-bold text-sm sm:text-base">${count}</span>
+          <span class="text-xs text-gray-400 whitespace-nowrap">(max: ${role.max})</span>
+        </div>
+        <button onclick="changeRoleCount('${role.name}', 1)" 
+          class="bg-green-600 hover:bg-green-700 w-8 h-8 rounded font-bold text-sm sm:text-base">+</button>
+        ${!isMainRole ? `
+          <button onclick="removeRole('${role.name}')" 
+            class="bg-gray-600 hover:bg-gray-500 w-8 h-8 rounded font-bold ml-1 sm:ml-2 text-sm sm:text-base" title="Xóa vai">
+            ✕
+          </button>
+        ` : ''}
+      </div>
+    </div>
+  `;
+    }
+
+    function removeRole(roleName) {
+      const currentCount = getRoleCount(roleName);
+
+      // Set về 0 trên server
+      if (currentCount > 0) {
+        socket.emit('change-role-count', { roleName, delta: -currentCount });
+      }
+
+      // THÊM: Emit event xóa vai phụ
+      socket.emit('remove-secondary-role', roleName);
+
+      // Xóa element khỏi DOM
+      const selectedContainer = document.getElementById('selected-roles');
+      const element = selectedContainer?.querySelector(`[data-role="${roleName}"]`);
+      if (element) {
+        element.remove();
+      }
+
+      // Ẩn section nếu không còn vai nào
+      if (selectedContainer && selectedContainer.children.length === 0) {
+        document.getElementById('selected-roles-section')?.classList.add('hidden');
+      }
+    }
+
+    function getRoleCount(roleName) {
+      const el = document.getElementById(`role-${roleName}`);
+      return el ? parseInt(el.textContent) : 0;
+    }
+    // Setup tìm kiếm
+    function setupRoleSearch() {
+      const searchInput = document.getElementById('role-search');
+      const searchResults = document.getElementById('search-results');
+      if (!searchInput || !searchResults) return;
+
+      searchInput.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase().trim();
+
+        if (query.length < 2) {
+          searchResults.classList.add('hidden');
+          return;
+        }
+
+        const results = ALL_ROLES.filter(role => {
+          const nameMatch = role.name.toLowerCase().includes(query);
+          const displayNameMatch = role.displayName.toLowerCase().includes(query);
+          return (nameMatch || displayNameMatch) && !MAIN_ROLES.includes(role.name);
+        });
+
+        if (results.length === 0) {
+          searchResults.innerHTML = '<div class="p-3 text-gray-400 text-center">Không tìm thấy vai trò</div>';
+          searchResults.classList.remove('hidden');
+          return;
+        }
+
+        searchResults.innerHTML = results.map(role => `
+        <div class="p-3 hover:bg-gray-600 cursor-pointer border-b border-gray-600 last:border-b-0"
+             onclick="addRoleFromSearch('${role.name}')">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">${role.emoji}</span>
+            <div>
+              <div class="font-semibold">${role.displayName}</div>
+              <div class="text-xs text-gray-400">${role.name}</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+        searchResults.classList.remove('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+          searchResults.classList.add('hidden');
+        }
+      });
+    }
+
+    function updateReadyButton(readyCount, totalPlayers) {
+      const readyBtn = document.getElementById('ready-btn');
+      if (!readyBtn || currentGameMode !== 'auto') return;
+
+      const readyCountEl = document.getElementById('ready-count');
+      const totalPlayersEl = document.getElementById('total-players');
+
+      if (readyCountEl) readyCountEl.textContent = readyCount;
+      if (totalPlayersEl) totalPlayersEl.textContent = totalPlayers;
+
+      if (isReady) {
+        readyBtn.textContent = `Hủy Sẵn Sàng (${readyCount}/${totalPlayers})`;
+        readyBtn.className = 'flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-lg transition duration-200';
+      } else {
+        readyBtn.textContent = `Sẵn Sàng (${readyCount}/${totalPlayers})`;
+        readyBtn.className = 'flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition duration-200';
+      }
+    }
+
+    // Thêm vai trò từ kết quả tìm kiếm
+    function addRoleFromSearch(roleName) {
+      const role = ALL_ROLES.find(r => r.name === roleName);
+      if (!role) return;
+
+      document.getElementById('search-results').classList.add('hidden');
+      document.getElementById('role-search').value = '';
+
+      const selectedContainer = document.getElementById('selected-roles');
+      const mainRolesContainer = document.getElementById('main-roles');
+
+      // Kiểm tra trong cả 2 container
+      let existingElement = selectedContainer.querySelector(`[data-role="${roleName}"]`);
+      if (!existingElement) {
+        existingElement = mainRolesContainer.querySelector(`[data-role="${roleName}"]`);
+      }
+
+      if (existingElement) {
+        changeRoleCount(roleName, 1);
+        existingElement.classList.add('ring-2', 'ring-purple-500');
+        setTimeout(() => {
+          existingElement.classList.remove('ring-2', 'ring-purple-500');
+        }, 500);
+        return;
+      }
+
+      // THÊM: Emit event để thông báo cho server
+      socket.emit('add-secondary-role', roleName);
+
+      // Thêm vào UI local
+      const roleElement = createRoleElement(role, 0, false);
+      selectedContainer.insertAdjacentHTML('beforeend', roleElement);
+      document.getElementById('selected-roles-section')?.classList.remove('hidden');
+
+      // Tăng count lên 1
+      changeRoleCount(roleName, 1);
+    }
 
     // Tham gia game
     function joinGame() {
@@ -164,25 +390,70 @@
         alert('Vui lòng nhập tên!');
         return;
       }
-
       socket.emit('join-game', name);
       myId = socket.id;
     }
 
-    // Chuyển màn hình
-    socket.on('joined-lobby', (data) => {
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById('lobby-screen').classList.remove('hidden');
+    // Thay đổi chế độ game
+    function changeGameMode(mode) {
+      if (!isHost) return;
+      socket.emit('change-game-mode', mode);
+    }
 
-      isHost = data.isHost;
-      if (isHost) {
-        document.getElementById('host-badge').classList.remove('hidden');
+    // Sẵn sàng
+    function toggleReady() {
+      if (currentGameMode !== 'auto') return;
+
+      isReady = !isReady;
+      socket.emit('toggle-ready');
+
+      // Cập nhật ngay UI (optimistic update)
+      const readyBtn = document.getElementById('ready-btn');
+      if (readyBtn) {
+        const readyCountEl = document.getElementById('ready-count');
+        const totalPlayersEl = document.getElementById('total-players');
+        const currentReady = parseInt(readyCountEl?.textContent || 0);
+        const total = parseInt(totalPlayersEl?.textContent || 0);
+
+        const newReadyCount = isReady ? currentReady + 1 : currentReady - 1;
+        updateReadyButton(newReadyCount, total);
       }
+    }
 
-      updateGameModeUI();
-      updateGameModeSelector();
-    });
+    // Chuyển quyền quản trò
+    function transferHost(targetId) {
+      socket.emit('transfer-host', targetId);
+    }
 
+    function acceptHostTransfer() {
+      if (pendingHostTransfer) {
+        socket.emit('accept-host-transfer', pendingHostTransfer.fromId);
+        const modal = document.getElementById('host-transfer-modal');
+        if (modal) modal.remove();
+        pendingHostTransfer = null;
+      }
+    }
+
+    function rejectHostTransfer() {
+      if (pendingHostTransfer) {
+        socket.emit('reject-host-transfer', pendingHostTransfer.fromId);
+        const modal = document.getElementById('host-transfer-modal');
+        if (modal) modal.remove();
+        pendingHostTransfer = null;
+      }
+    }
+
+    // Thay đổi số lượng vai
+    function changeRoleCount(roleName, delta) {
+      socket.emit('change-role-count', { roleName, delta });
+    }
+
+    // Bắt đầu game
+    function startGame() {
+      socket.emit('start-game');
+    }
+
+    // Update UI functions
     function updateGameModeSelector() {
       const radios = document.querySelectorAll('input[name="game-mode"]');
       radios.forEach(radio => {
@@ -196,69 +467,154 @@
         }
       });
     }
-    // Thay đổi chế độ game
-    function changeGameMode(mode) {
-      if (!isHost) return;
-      socket.emit('change-game-mode', mode);
-    }
-
-    socket.on('game-mode-changed', (mode) => {
-      currentGameMode = mode;
-      isReady = false; // Reset trạng thái sẵn sàng của bản thân
-      updateGameModeUI();
-    });
 
     function updateGameModeUI() {
       const readyBtn = document.getElementById('ready-btn');
       const startBtn = document.getElementById('start-game-btn');
 
       if (currentGameMode === 'auto') {
-        readyBtn.classList.remove('hidden');
-        startBtn.classList.add('hidden');
+        // Chế độ auto: Mọi người đều có nút sẵn sàng (kể cả host)
+        readyBtn?.classList.remove('hidden');
+        startBtn?.classList.add('hidden');
       } else {
-        readyBtn.classList.add('hidden');
+        // Chế độ manual: Chỉ host có nút bắt đầu, không ai có nút sẵn sàng
+        readyBtn?.classList.add('hidden');
         if (isHost) {
-          startBtn.classList.remove('hidden');
+          startBtn?.classList.remove('hidden');
+        } else {
+          startBtn?.classList.add('hidden');
         }
       }
     }
 
-    // Sẵn sàng
-    function toggleReady() {
-      isReady = !isReady;
-      socket.emit('toggle-ready');
+    function updateRoleCount(roles) {
+      const total = Object.values(roles).reduce((sum, count) => sum + count, 0);
+      const totalEl = document.getElementById('total-roles');
+
+      if (totalEl) {
+        totalEl.textContent = total;
+      }
+
+      // Gọi hàm cập nhật màu
+      updateRoleCountColor();
+    }
+
+    // Socket event handlers
+    socket.on('joined-lobby', (data) => {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('lobby-screen').classList.remove('hidden');
+
+      isHost = data.isHost;
+      if (isHost) {
+        document.getElementById('host-badge').classList.remove('hidden');
+      }
+
+      updateGameModeUI();
+      updateGameModeSelector();
+
+      if (ALL_ROLES.length === 0) {
+        loadRolesData();
+      }
+    });
+
+    socket.on('secondary-role-added', (roleName) => {
+      const role = ALL_ROLES.find(r => r.name === roleName);
+      if (!role) return;
+
+      const selectedContainer = document.getElementById('selected-roles');
+      const mainRolesContainer = document.getElementById('main-roles');
+
+      // Kiểm tra xem vai này đã tồn tại chưa
+      let existingElement = selectedContainer?.querySelector(`[data-role="${roleName}"]`);
+      if (!existingElement) {
+        existingElement = mainRolesContainer?.querySelector(`[data-role="${roleName}"]`);
+      }
+
+      // Nếu chưa tồn tại thì thêm mới
+      if (!existingElement && selectedContainer) {
+        const roleElement = createRoleElement(role, 0, false);
+        selectedContainer.insertAdjacentHTML('beforeend', roleElement);
+        document.getElementById('selected-roles-section')?.classList.remove('hidden');
+      }
+    });
+
+    socket.on('secondary-role-removed', (roleName) => {
+      const selectedContainer = document.getElementById('selected-roles');
+      const element = selectedContainer?.querySelector(`[data-role="${roleName}"]`);
+
+      if (element) {
+        element.remove();
+      }
+
+      // Ẩn section nếu không còn vai nào
+      if (selectedContainer && selectedContainer.children.length === 0) {
+        document.getElementById('selected-roles-section')?.classList.add('hidden');
+      }
+    });
+
+    socket.on('game-mode-changed', (mode) => {
+      currentGameMode = mode;
+      isReady = false;
+      updateGameModeUI();
+
+      // Cập nhật lại số người chơi theo mode mới
+      updatePlayerCount();
+
+      // THÊM DÒNG NÀY
+      updateRoleCountColor();
+    });
+
+    function updatePlayerCount() {
+      // Lấy danh sách hiện tại từ DOM hoặc yêu cầu server gửi lại
+      const playerListItems = document.querySelectorAll('#lobby-player-list > div');
+      const totalPlayers = playerListItems.length;
+
+      const actualPlayerCount = currentGameMode === 'manual'
+        ? Array.from(playerListItems).filter(item => !item.textContent.includes('👑')).length
+        : totalPlayers;
+
+      const playerCountEl = document.getElementById('player-count');
+      const maxRolesEl = document.getElementById('max-roles');
+
+      if (playerCountEl) playerCountEl.textContent = actualPlayerCount;
+      if (maxRolesEl) maxRolesEl.textContent = actualPlayerCount;
+
+      // THÊM DÒNG NÀY: Cập nhật màu tổng vai khi số người chơi thay đổi
+      updateRoleCountColor();
+    }
+
+    function updateRoleCountColor() {
+      const totalRolesEl = document.getElementById('total-roles');
+      const maxRolesEl = document.getElementById('max-roles');
+
+      if (!totalRolesEl || !maxRolesEl) return;
+
+      const totalRoles = parseInt(totalRolesEl.textContent || 0);
+      const maxRoles = parseInt(maxRolesEl.textContent || 0);
+
+      if (totalRoles > maxRoles) {
+        totalRolesEl.className = 'font-bold text-red-400';
+      } else if (totalRoles === maxRoles && maxRoles > 0) {
+        totalRolesEl.className = 'font-bold text-green-400';
+      } else {
+        totalRolesEl.className = 'font-bold text-yellow-400';
+      }
     }
 
     socket.on('ready-status', (data) => {
-      const readyCountEl = document.getElementById('ready-count');
-      const totalPlayersEl = document.getElementById('total-players');
-
-      if (readyCountEl) readyCountEl.textContent = data.readyCount;
-      if (totalPlayersEl) totalPlayersEl.textContent = data.totalPlayers;
-
-      const readyBtn = document.getElementById('ready-btn');
-      if (!readyBtn) return;
-
-      if (isReady) {
-        readyBtn.textContent = `Hủy Sẵn Sàng (${data.readyCount}/${data.totalPlayers})`;
-        readyBtn.className = 'flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-lg transition duration-200';
-      } else {
-        readyBtn.textContent = `Sẵn Sàng (${data.readyCount}/${data.totalPlayers})`;
-        readyBtn.className = 'flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition duration-200';
-      }
+      updateReadyButton(data.readyCount, data.totalPlayers);
     });
 
     socket.on('countdown', (seconds) => {
       const readyBtn = document.getElementById('ready-btn');
-      readyBtn.textContent = `Bắt đầu trong ${seconds}s...`;
-      readyBtn.disabled = true;
+      if (readyBtn) {
+        readyBtn.textContent = `Bắt đầu trong ${seconds}s...`;
+        readyBtn.disabled = true;
+      }
     });
 
-
-    // Cập nhật danh sách người chơi trong lobby
     socket.on('lobby-players', (players) => {
       const listEl = document.getElementById('lobby-player-list');
-      // Nếu manual mode: host không tính. Nếu auto mode: host có tính
       const actualPlayerCount = currentGameMode === 'manual'
         ? players.filter(p => !p.isHost).length
         : players.length;
@@ -269,12 +625,15 @@
       if (playerCountEl) playerCountEl.textContent = actualPlayerCount;
       if (maxRolesEl) maxRolesEl.textContent = actualPlayerCount;
 
-      listEl.innerHTML = players.map(p => `
-        <div class="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
-          <div class="flex items-center gap-2">
-            ${p.isHost ? '👑' : ''}
-            <span class="font-semibold">${p.name}${p.id === myId ? ' (bạn)' : ''}</span>
-          </div>
+      if (listEl) {
+        listEl.innerHTML = players.map(p => `
+  <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 bg-gray-700 rounded-lg gap-2">
+    <div class="flex items-center gap-2 w-full sm:w-auto">
+        <div class="flex items-center gap-2">
+          ${p.isHost ? '👑' : ''}
+          <span class="font-semibold">${p.name}${p.id === myId ? ' (bạn)' : ''}</span>
+        </div>
+        <div class="flex items-center gap-2">
           ${currentGameMode === 'auto' ? `
             <span class="${p.ready ? 'text-green-400' : 'text-gray-400'}">
               ${p.ready ? '✓ Sẵn sàng' : '○ Chưa sẵn sàng'}
@@ -287,42 +646,46 @@
             </button>
           ` : ''}
         </div>
-      `).join('');
+      </div>
+    `).join('');
+      }
+      // THÊM: Cập nhật nút sẵn sàng trong chế độ auto
+      if (currentGameMode === 'auto') {
+        const readyCount = players.filter(p => p.ready).length;
+        const totalPlayers = players.length;
+        updateReadyButton(readyCount, totalPlayers);
+      }
+
+      // Cập nhật màu sau khi cập nhật số người chơi
+      updateRoleCountColor();
     });
 
-    // Chuyển quyền quản trò
-    function transferHost(targetId) {
-      socket.emit('transfer-host', targetId);
-    }
-
-    let pendingHostTransfer = null;
 
     socket.on('host-transfer-request', (data) => {
       pendingHostTransfer = data;
 
-      // Tạo modal hoặc banner để hiển thị lời mời
       const existingModal = document.getElementById('host-transfer-modal');
       if (existingModal) existingModal.remove();
 
       const modal = document.createElement('div');
       modal.id = 'host-transfer-modal';
-      modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+      modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
       modal.innerHTML = `
-    <div class="bg-gray-800 rounded-lg shadow-2xl p-6 max-w-md mx-4">
-      <h3 class="text-2xl font-bold mb-4 text-yellow-400">👑 Lời Mời Làm Quản Trò</h3>
-      <p class="text-gray-300 mb-6">${data.fromName} muốn chuyển quyền quản trò cho bạn.</p>
-      <div class="flex gap-4">
-        <button onclick="acceptHostTransfer()" 
-          class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition duration-200">
-          ✓ Chấp Nhận
-        </button>
-        <button onclick="rejectHostTransfer()" 
-          class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-lg transition duration-200">
-          ✗ Từ Chối
-        </button>
+      <div class="bg-gray-800 rounded-lg shadow-2xl p-4 sm:p-6 max-w-md w-full">
+        <h3 class="text-xl sm:text-2xl font-bold mb-4 text-yellow-400">👑 Lời Mời Làm Quản Trò</h3>
+        <p class="text-gray-300 mb-6">${data.fromName} muốn chuyển quyền quản trò cho bạn.</p>
+        <div class="flex gap-4">
+          <button onclick="acceptHostTransfer()" 
+            class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition duration-200">
+            ✓ Chấp Nhận
+          </button>
+          <button onclick="rejectHostTransfer()" 
+            class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-lg transition duration-200">
+            ✗ Từ Chối
+          </button>
+        </div>
       </div>
-    </div>
-  `;
+    `;
 
       document.body.appendChild(modal);
     });
@@ -336,67 +699,58 @@
         document.getElementById('host-badge').classList.add('hidden');
       }
       updateGameModeUI();
-      updateGameModeSelector(); // Thêm dòng này để cập nhật khả năng chọn mode
+      updateGameModeSelector();
     });
 
-    // Phân vai
     socket.on('init-roles', (roles) => {
-      const container = document.getElementById('role-selector');
-      container.innerHTML = ROLES_DATA.map(role => `
-        <div class="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
-          <div class="flex items-center gap-3">
-            <span class="text-2xl">${role.emoji}</span>
-            <span class="font-semibold">${role.displayName}</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="changeRoleCount('${role.name}', -1)" 
-              class="bg-red-600 hover:bg-red-700 w-8 h-8 rounded font-bold">-</button>
-            <span id="role-${role.name}" class="w-12 text-center font-bold">
-              ${roles[role.name] || 0}
-            </span>
-            <button onclick="changeRoleCount('${role.name}', 1)" 
-              class="bg-green-600 hover:bg-green-700 w-8 h-8 rounded font-bold">+</button>
-          </div>
-        </div>
-      `).join('');
+      if (ALL_ROLES.length === 0) {
+        loadRolesData();
+      }
+
+      Object.entries(roles).forEach(([roleName, count]) => {
+        if (count > 0) {
+          const role = ALL_ROLES.find(r => r.name === roleName);
+          if (role && !MAIN_ROLES.includes(roleName)) {
+            const selectedContainer = document.getElementById('selected-roles');
+            if (selectedContainer && !selectedContainer.querySelector(`[data-role="${roleName}"]`)) {
+              selectedContainer.insertAdjacentHTML('beforeend', createRoleElement(role, count, false));
+              document.getElementById('selected-roles-section')?.classList.remove('hidden');
+            }
+          }
+        }
+
+        const el = document.getElementById(`role-${roleName}`);
+        if (el) el.textContent = count;
+      });
+
       updateRoleCount(roles);
     });
-
-    function changeRoleCount(roleName, delta) {
-      socket.emit('change-role-count', { roleName, delta });
-    }
 
     socket.on('roles-updated', (roles) => {
-      ROLES_DATA.forEach(role => {
-        const el = document.getElementById(`role-${role.name}`);
-        if (el) el.textContent = roles[role.name] || 0;
+      Object.entries(roles).forEach(([roleName, count]) => {
+        const el = document.getElementById(`role-${roleName}`);
+
+        if (el) {
+          // Role đã tồn tại, chỉ cập nhật số
+          el.textContent = count;
+        } else if (count > 0) {
+          // Role chưa tồn tại và count > 0, thêm mới
+          const role = ALL_ROLES.find(r => r.name === roleName);
+          if (role && !MAIN_ROLES.includes(roleName)) {
+            const selectedContainer = document.getElementById('selected-roles');
+            if (selectedContainer && !selectedContainer.querySelector(`[data-role="${roleName}"]`)) {
+              selectedContainer.insertAdjacentHTML('beforeend', createRoleElement(role, count, false));
+              document.getElementById('selected-roles-section')?.classList.remove('hidden');
+            }
+          }
+        }
       });
+
+      // Cập nhật tổng vai
       updateRoleCount(roles);
     });
 
-    function updateRoleCount(roles) {
-      const total = Object.values(roles).reduce((sum, count) => sum + count, 0);
-      document.getElementById('total-roles').textContent = total;
-
-      const totalEl = document.getElementById('total-roles');
-      const maxRoles = parseInt(document.getElementById('max-roles').textContent);
-
-      if (total > maxRoles) {
-        totalEl.className = 'font-bold text-red-400';
-      } else if (total === maxRoles) {
-        totalEl.className = 'font-bold text-green-400';
-      } else {
-        totalEl.className = 'font-bold text-yellow-400';
-      }
-    }
-
-    // Bắt đầu game
-    function startGame() {
-      socket.emit('start-game');
-    }
-
     socket.on('game-started', () => {
-      // Nếu là host ở chế độ manual, chuyển sang trang admin
       if (isHost && currentGameMode === 'manual') {
         window.location.href = '/admin';
         return;
@@ -406,31 +760,28 @@
       document.getElementById('game-screen').classList.remove('hidden');
     });
 
-    // Nhận vai trò
     socket.on('role-assigned', (data) => {
       myRole = data.role;
       const roleEl = document.getElementById('role-info');
-      const roleData = ROLES_DATA.find(r => r.name === data.role);
+      const roleData = ALL_ROLES.find(r => r.name === data.role);
 
-      // Kiểm tra nếu không tìm thấy role
       if (!roleData) {
         roleEl.innerHTML = `
-      <div class="text-6xl mb-4">❓</div>
-      <div class="text-2xl font-bold mb-2">${data.role}</div>
-    `;
+        <div class="text-6xl mb-4">❓</div>
+        <div class="text-2xl font-bold mb-2">${data.role}</div>
+      `;
         return;
       }
 
       roleEl.innerHTML = `
-    <div class="text-6xl mb-4">${roleData.emoji}</div>
-    <div class="text-2xl font-bold mb-2">${roleData.displayName}</div>
-    <div class="text-sm text-gray-400">
-      ${roleData.type === 'werewolf' ? '진영: Ma Sói' : roleData.type === 'observer' ? 'Quan sát viên' : '진영: Dân Làng'}
-    </div>
-  `;
+      <div class="text-6xl mb-4">${roleData.emoji}</div>
+      <div class="text-2xl font-bold mb-2">${roleData.displayName}</div>
+      <div class="text-sm text-gray-400">
+        ${roleData.type === 'werewolf' ? '진영: Ma Sói' : roleData.type === 'observer' ? 'Quan sát viên' : '진영: Dân Làng'}
+      </div>
+    `;
     });
 
-    // Cập nhật trạng thái game
     socket.on('phase-change', (data) => {
       const phaseText = document.getElementById('phase-text');
       const dayCount = document.getElementById('day-count');
@@ -454,30 +805,29 @@
       }
     });
 
-    // Bảng quản trò
     socket.on('host-info', (data) => {
       if (!isHost) return;
 
-      const playerList = document.getElementById('host-player-list');
-      if (!playerList) return; // Thêm kiểm tra
+      const playerList = document.getElementById('host-?');
+      if (!playerList) return;
 
       playerList.innerHTML = data.players.map(p => {
-        const roleData = ROLES_DATA.find(r => r.name === p.role);
+        const roleData = ALL_ROLES.find(r => r.name === p.role);
         const roleDisplay = roleData ? `${roleData.emoji} ${roleData.displayName}` : (p.role || 'Chưa phân vai');
 
         return `
-      <div class="p-3 bg-gray-700 rounded-lg ${!p.alive ? 'opacity-50' : ''}">
-        <div class="flex items-center justify-between">
-          <span class="font-semibold">${p.name}</span>
-          <span class="${p.alive ? 'text-green-400' : 'text-red-400'}">
-            ${p.alive ? '✓' : '✗'}
-          </span>
+        <div class="p-3 bg-gray-700 rounded-lg ${!p.alive ? 'opacity-50' : ''}">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold">${p.name}</span>
+            <span class="${p.alive ? 'text-green-400' : 'text-red-400'}">
+              ${p.alive ? '✓' : '✗'}
+            </span>
+          </div>
+          <div class="text-sm text-gray-400 mt-1">
+            ${roleDisplay}
+          </div>
         </div>
-        <div class="text-sm text-gray-400 mt-1">
-          ${roleDisplay}
-        </div>
-      </div>
-    `;
+      `;
       }).join('');
     });
 
@@ -485,56 +835,41 @@
       if (!isHost) return;
 
       const nightLog = document.getElementById('night-log');
-      nightLog.innerHTML = actions.map(action => `
+      if (nightLog) {
+        nightLog.innerHTML = actions.map(action => `
         <div class="p-2 bg-gray-700 rounded">
           <span class="text-gray-400 text-xs">[${action.time}]</span>
           <span class="ml-2">${action.message}</span>
         </div>
       `).join('');
+      }
     });
 
-    // Kết thúc game
     socket.on('game-end', (data) => {
       const actionPanel = document.getElementById('action-panel');
       const winnerColor = data.winner === 'villager' ? 'text-green-400' : 'text-red-400';
 
-      actionPanel.innerHTML = `
-    <div class="text-center py-8">
-      <div class="text-6xl mb-4">${data.winner === 'villager' ? '🎉' : '🐺'}</div>
-      <div class="text-3xl font-bold ${winnerColor} mb-4">
-        ${data.message}
-      </div>
-      <button 
-        onclick="location.reload()"
-        class="mt-4 bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg transition duration-200"
-      >
-        Chơi Lại
-      </button>
-    </div>
-  `;
+      if (actionPanel) {
+        actionPanel.innerHTML = `
+        <div class="text-center py-8">
+          <div class="text-6xl mb-4">${data.winner === 'villager' ? '🎉' : '🐺'}</div>
+          <div class="text-3xl font-bold ${winnerColor} mb-4">
+            ${data.message}
+          </div>
+          <button 
+            onclick="location.reload()"
+            class="mt-4 bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg transition duration-200"
+          >
+            Chơi Lại
+          </button>
+        </div>
+      `;
+      }
     });
-    // Xử lý lỗi
+
     socket.on('error', (message) => {
       alert(message);
     });
-
-    function acceptHostTransfer() {
-      if (pendingHostTransfer) {
-        socket.emit('accept-host-transfer', pendingHostTransfer.fromId);
-        const modal = document.getElementById('host-transfer-modal');
-        if (modal) modal.remove();
-        pendingHostTransfer = null;
-      }
-    }
-
-    function rejectHostTransfer() {
-      if (pendingHostTransfer) {
-        socket.emit('reject-host-transfer', pendingHostTransfer.fromId);
-        const modal = document.getElementById('host-transfer-modal');
-        if (modal) modal.remove();
-        pendingHostTransfer = null;
-      }
-    }
   </script>
 </body>
 

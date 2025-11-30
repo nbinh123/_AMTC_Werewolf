@@ -21,19 +21,21 @@ let gameState = {
     currentPhase: 'waiting',
     dayCount: 0,
     roles: {},
+    secondaryRoles: new Set(), // THÊM: Lưu danh sách vai phụ đã được thêm
     nightActions: [],
     nightLog: [],
     readyPlayers: new Set()
 };
 
-const ROLES_DATA = [
-    { name: "Villager", displayName: "Dân Làng", type: "villager", max: 20 },
-    { name: "Seer", displayName: "Tiên Tri", type: "villager", max: 1 },
-    { name: "Witch", displayName: "Phù Thủy", type: "villager", max: 1 },
-    { name: "Bodyguard", displayName: "Bảo Vệ", type: "villager", max: 1 },
-    { name: "Hunter", displayName: "Thợ Săn", type: "villager", max: 1 },
-    { name: "Werewolf", displayName: "Ma Sói", type: "werewolf", max: 10 }
-];
+const ROLES_DATA = [];
+
+function getRolesData() {
+    const data = require("./data/roles.json");
+    return data.roles;
+}
+
+///////////////////////////////////////////////// 1 lan
+ROLES_DATA.push(...getRolesData());
 
 app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "public/index.html"));
@@ -73,6 +75,48 @@ io.on('connection', (socket) => {
         forceEndGame();
     });
 
+    // Thêm event handler mới
+    socket.on('add-secondary-role', (roleName) => {
+        if (gameState.gameStarted) return;
+
+        // Khởi tạo nếu chưa có
+        if (!gameState.secondaryRoles) {
+            gameState.secondaryRoles = new Set();
+        }
+
+        // Thêm vai vào danh sách vai phụ
+        gameState.secondaryRoles.add(roleName);
+
+        // Khởi tạo count = 0 nếu chưa có
+        if (!gameState.roles[roleName]) {
+            gameState.roles[roleName] = 0;
+        }
+
+        // Broadcast cho tất cả người chơi khác
+        socket.broadcast.emit('secondary-role-added', roleName);
+    });
+
+    socket.on('remove-secondary-role', (roleName) => {
+        if (gameState.gameStarted) return;
+
+        // Khởi tạo nếu chưa có
+        if (!gameState.secondaryRoles) {
+            gameState.secondaryRoles = new Set();
+        }
+
+        // Xóa vai khỏi danh sách vai phụ
+        gameState.secondaryRoles.delete(roleName);
+
+        // Set count = 0
+        if (gameState.roles[roleName]) {
+            gameState.roles[roleName] = 0;
+            io.emit('roles-updated', gameState.roles);
+        }
+
+        // Broadcast cho tất cả người chơi khác
+        socket.broadcast.emit('secondary-role-removed', roleName);
+    });
+
     // Người chơi tham gia
     socket.on('join-game', (playerName) => {
         if (gameState.gameStarted) {
@@ -93,7 +137,14 @@ io.on('connection', (socket) => {
         if (gameState.players.length === 0) {
             gameState.hostId = socket.id;
             player.isHost = true;
+
+            // RESET ROLES khi tạo phòng mới
+            gameState.roles = {};
+            ROLES_DATA.forEach(role => {
+                gameState.roles[role.name] = 0;
+            });
         }
+
 
         gameState.players.push(player);
 
@@ -105,6 +156,9 @@ io.on('connection', (socket) => {
         // Gửi danh sách người chơi
         broadcastLobbyPlayers();
 
+        // Gửi thông tin game mode cho người vừa join
+        socket.emit('game-mode-changed', gameState.gameMode);
+
         // Khởi tạo roles nếu chưa có
         if (Object.keys(gameState.roles).length === 0) {
             ROLES_DATA.forEach(role => {
@@ -112,7 +166,20 @@ io.on('connection', (socket) => {
             });
         }
         socket.emit('init-roles', gameState.roles);
+
+        // THÊM: Gửi danh sách vai phụ đã được thêm
+        gameState.secondaryRoles.forEach(roleName => {
+            socket.emit('secondary-role-added', roleName);
+        });
+
+        // THÊM kiểm tra an toàn
+        if (gameState.secondaryRoles && gameState.secondaryRoles.size > 0) {
+            gameState.secondaryRoles.forEach(roleName => {
+                socket.emit('secondary-role-added', roleName);
+            });
+        }
     });
+
 
     // Thay đổi chế độ game
     socket.on('change-game-mode', (mode) => {
@@ -124,11 +191,18 @@ io.on('connection', (socket) => {
 
         io.emit('game-mode-changed', mode);
         broadcastLobbyPlayers();
-        broadcastReadyStatus(); // Thêm dòng này
+
+        // Chỉ broadcast ready status nếu ở chế độ auto
+        if (mode === 'auto') {
+            broadcastReadyStatus();
+        }
     });
 
     // Toggle sẵn sàng
     socket.on('toggle-ready', () => {
+        // Chỉ cho phép toggle ready trong chế độ auto
+        if (gameState.gameMode !== 'auto') return;
+
         const player = gameState.players.find(p => p.id === socket.id);
         if (!player) return;
 
@@ -144,8 +218,7 @@ io.on('connection', (socket) => {
         broadcastReadyStatus();
 
         // Kiểm tra nếu tất cả đã sẵn sàng
-        if (gameState.gameMode === 'auto' &&
-            gameState.readyPlayers.size === gameState.players.length &&
+        if (gameState.readyPlayers.size === gameState.players.length &&
             gameState.players.length >= 4) {
             startCountdown();
         }
@@ -275,20 +348,21 @@ function broadcastLobbyPlayers() {
 
     // Gửi cho admin room
     io.to('admin-room').emit('admin-lobby-update', playerData);
+
+    // THÊM: Broadcast ready status nếu ở chế độ auto
+    if (gameState.gameMode === 'auto') {
+        broadcastReadyStatus();
+    }
 }
 function broadcastReadyStatus() {
-    // Trong chế độ manual, host luôn sẵn sàng (không tính vào số người chơi)
-    let readyCount = gameState.readyPlayers.size;
-    let totalPlayers = gameState.players.length;
-
+    // Trong chế độ auto, đếm tất cả mọi người (kể cả host)
+    // Trong chế độ manual, không sử dụng ready (nên không cần broadcast)
     if (gameState.gameMode === 'manual') {
-        totalPlayers = gameState.players.filter(p => p.id !== gameState.hostId).length;
-        // Không đếm host vào ready count
-        const hostInReady = gameState.readyPlayers.has(gameState.hostId);
-        if (hostInReady) {
-            readyCount--;
-        }
+        return; // Không broadcast ready status trong chế độ manual
     }
+
+    const readyCount = gameState.readyPlayers.size;
+    const totalPlayers = gameState.players.length;
 
     io.emit('ready-status', {
         readyCount: readyCount,
@@ -479,13 +553,13 @@ function forceEndGame() {
             currentPhase: 'waiting',
             dayCount: 0,
             roles: {},
+            secondaryRoles: new Set(), // PHẢI CÓ
             nightActions: [],
             nightLog: [],
             readyPlayers: new Set()
         };
     }, 5000);
 }
-
 const PORT = process.env.PORT || 3000;
 http.listen(PORT, "0.0.0.0", () => {
     console.log("Server chạy trên port", PORT);
